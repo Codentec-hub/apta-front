@@ -39,6 +39,9 @@ export interface Lead {
   ultimaRespostaEm: string | null;
   createdAt: string;
   cadastradoPor: { id: string; nome: string } | null;
+  campanha: { id: string; nome: string } | null;
+  /** Grupo da campanha (ver SEGMENTOS). */
+  segmento: string | null;
   conversaId: string | null;
   conversa: {
     id: string;
@@ -147,4 +150,70 @@ export interface AvisoDuplicidade {
   leadId?: string;
   clienteId?: string;
   conversaId?: string;
+}
+
+// ── Campanhas e importação de planilha ──────────────────────────────────
+
+export type Segmento = 'negociando' | 'preco' | 'trocar_contabilidade' | 'abrir_empresa' | 'outros';
+
+export const SEGMENTOS: Record<Segmento, string> = {
+  negociando: 'Já estava negociando',
+  preco: 'Achou caro antes',
+  trocar_contabilidade: 'Trocar contabilidade',
+  abrir_empresa: 'Abrir empresa',
+  outros: 'Outros serviços',
+};
+
+/** Ordem de envio da campanha: quem estava mais perto de fechar primeiro. */
+export const ORDEM_SEGMENTOS: Segmento[] = ['negociando', 'preco', 'trocar_contabilidade', 'abrir_empresa', 'outros'];
+
+export interface Campanha {
+  id: string;
+  nome: string;
+  condicao: string | null;
+  validaAte: string | null;
+  mensagens: Partial<Record<Segmento, string>> | null;
+  instrucoes: string | null;
+  ativa: boolean;
+  createdAt: string;
+  porStatus: Partial<Record<StatusLead, number>>;
+  total: number;
+}
+
+export interface LinhaIgnorada {
+  linha: number;
+  nome: string;
+  motivo: string;
+}
+
+export interface PreviaImportacao {
+  totalLinhas: number;
+  importar: number;
+  ignorar: number;
+  porSegmento: Record<Segmento, number>;
+  ignoradas: LinhaIgnorada[];
+  amostra: { linha: number; nome: string; telefone: string; segmento: Segmento }[];
+}
+
+export interface ImportacaoResumo {
+  id: string;
+  arquivo: string;
+  totalLinhas: number;
+  importados: number;
+  ignorados: number;
+  createdAt: string;
+  revertidaEm: string | null;
+  removidos: number | null;
+  mantidos: number | null;
+  importadoPor: { id: string; nome: string } | null;
+  revertidaPor?: { id: string; nome: string } | null;
+  campanha: { id: string; nome: string } | null;
+}
+
+export interface UltimaImportacao extends ImportacaoResumo {
+  leadsAtuais: number;
+  /** Ainda não chamados: saem ao reverter. */
+  removiveis: number;
+  /** Já receberam mensagem: ficam. */
+  jaChamados: number;
 }

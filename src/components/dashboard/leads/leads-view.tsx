@@ -22,6 +22,7 @@ import TextField from '@mui/material/TextField';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { ChatCircleTextIcon } from '@phosphor-icons/react/dist/ssr/ChatCircleText';
+import { FileXlsIcon } from '@phosphor-icons/react/dist/ssr/FileXls';
 import { GearSixIcon } from '@phosphor-icons/react/dist/ssr/GearSix';
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/ssr/MagnifyingGlass';
 import { PaperPlaneTiltIcon } from '@phosphor-icons/react/dist/ssr/PaperPlaneTilt';
@@ -35,17 +36,21 @@ import { api } from '@/lib/api';
 import { useEventos } from '@/lib/eventos';
 import {
   GRUPOS_LEAD,
+  SEGMENTOS,
   STATUS_LEAD,
   horarioCurto,
   relativo,
   type CampoPerfil,
   type Lead,
+  type Segmento,
   type SituacaoFila,
   type StatusLead,
 } from '@/lib/leads';
 import { useUser } from '@/hooks/use-user';
 import { formatarTelefone } from '@/components/dashboard/atendimento/util';
 
+import { ImportacoesLeads } from './importacoes-leads';
+import { ImportarLeadsDialog } from './importar-leads-dialog';
 import { LeadDetalheDrawer } from './lead-detalhe';
 import { LeadFormDialog } from './lead-form-dialog';
 
@@ -102,6 +107,7 @@ export function LeadsView(): React.JSX.Element {
   const [versao, setVersao] = React.useState(0);
   const [form, setForm] = React.useState<{ aberto: boolean; lead: Lead | null }>({ aberto: false, lead: null });
   const [aviso, setAviso] = React.useState<{ texto: string; erro?: boolean } | null>(null);
+  const [importar, setImportar] = React.useState(false);
 
   const status = GRUPOS_LEAD.find((g) => g.valor === grupo)?.status ?? [];
 
@@ -174,6 +180,11 @@ export function LeadsView(): React.JSX.Element {
               </IconButton>
             </Tooltip>
           ) : null}
+          {gestao ? (
+            <Button variant="outlined" startIcon={<FileXlsIcon />} onClick={() => setImportar(true)}>
+              Importar planilha
+            </Button>
+          ) : null}
           <Button variant="contained" startIcon={<PlusIcon />} onClick={() => setForm({ aberto: true, lead: null })}>
             Novo lead
           </Button>
@@ -190,6 +201,16 @@ export function LeadsView(): React.JSX.Element {
               ? ` · próximo envio ${dayjs(fila.proximoEnvioEm).isBefore(dayjs().add(1, 'minute')) ? 'em instantes' : `às ${dayjs(fila.proximoEnvioEm).format('HH:mm')}`}`
               : ''}
         </Alert>
+      ) : null}
+
+      {gestao ? (
+        <ImportacoesLeads
+          versao={versao}
+          onAviso={(texto, erro) => {
+            setAviso({ texto, erro });
+            setVersao((v) => v + 1);
+          }}
+        />
       ) : null}
 
       <Paper variant="outlined">
@@ -256,7 +277,9 @@ export function LeadsView(): React.JSX.Element {
                         {lead.nome}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        {[lead.origem, lead.qualificacao?.split('—')[0]?.trim()].filter(Boolean).join(' · ') || '—'}
+                        {[lead.campanha ? `Campanha ${lead.campanha.nome}` : lead.origem, lead.segmento ? SEGMENTOS[lead.segmento as Segmento] : null, lead.qualificacao?.split('—')[0]?.trim()]
+                          .filter(Boolean)
+                          .join(' · ') || '—'}
                       </Typography>
                     </TableCell>
                     <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatarTelefone(lead.telefone)}</TableCell>
@@ -317,6 +340,17 @@ export function LeadsView(): React.JSX.Element {
         onSaved={(lead, enviado) => {
           setForm({ aberto: false, lead: null });
           setAviso({ texto: enviado ? `${lead.nome} cadastrado e na fila do assistente.` : 'Lead salvo.' });
+          setVersao((v) => v + 1);
+        }}
+      />
+      <ImportarLeadsDialog
+        open={importar}
+        onClose={() => setImportar(false)}
+        onImportado={(r, enfileirado) => {
+          setImportar(false);
+          setAviso({
+            texto: `${r.importados} lead(s) importado(s)${r.ignorados ? `, ${r.ignorados} ficaram de fora` : ''}${enfileirado ? ' e colocados na fila do assistente' : ''}.`,
+          });
           setVersao((v) => v + 1);
         }}
       />

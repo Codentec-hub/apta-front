@@ -168,6 +168,7 @@ interface FormState {
   uf: string;
   grupoEmpresas: string;
   honorario: string;
+  honorarioDiaVencimento: string;
   dataAbertura: string;
   situacaoCadastral: string;
   cnaePrincipal: string;
@@ -192,6 +193,7 @@ const VAZIO: FormState = {
   uf: 'CE',
   grupoEmpresas: '',
   honorario: '',
+  honorarioDiaVencimento: '',
   dataAbertura: '',
   situacaoCadastral: '',
   cnaePrincipal: '',
@@ -217,6 +219,7 @@ function doCliente(cliente: Cliente): FormState {
     uf: cliente.uf ?? '',
     grupoEmpresas: cliente.grupoEmpresas ?? '',
     honorario: cliente.honorario === null ? '' : String(cliente.honorario),
+    honorarioDiaVencimento: cliente.honorarioDiaVencimento ? String(cliente.honorarioDiaVencimento) : '',
     dataAbertura: cliente.dataAbertura ? cliente.dataAbertura.slice(0, 10) : '',
     situacaoCadastral: cliente.situacaoCadastral ?? '',
     cnaePrincipal: cliente.cnaePrincipal ?? '',
@@ -389,6 +392,7 @@ export function ClienteFormDialog({
       uf: form.uf || null,
       grupoEmpresas: texto(form.grupoEmpresas),
       honorario: form.honorario.trim() ? Number(form.honorario.replace(',', '.')) : null,
+      honorarioDiaVencimento: form.honorarioDiaVencimento.trim() ? Number(form.honorarioDiaVencimento) : null,
       dataAbertura: form.dataAbertura || null,
       situacaoCadastral: texto(form.situacaoCadastral),
       cnaePrincipal: texto(form.cnaePrincipal),
@@ -743,6 +747,15 @@ export function ClienteFormDialog({
                   value={form.honorario}
                   onChange={(event) => set('honorario', event.target.value)}
                   inputMode="decimal"
+                  fullWidth
+                />
+                <TextField
+                  label="Vence todo dia"
+                  value={form.honorarioDiaVencimento}
+                  onChange={(event) => set('honorarioDiaVencimento', event.target.value.replaceAll(/\D/g, '').slice(0, 2))}
+                  inputMode="numeric"
+                  placeholder="Padrão"
+                  helperText="Dia do vencimento do honorário"
                   fullWidth
                 />
               </Stack>

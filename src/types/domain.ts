@@ -62,6 +62,7 @@ export interface Cliente {
   uf: string | null;
   grupoEmpresas: string | null;
   honorario: number | null;
+  honorarioDiaVencimento?: number | null;
   dataAbertura: string | null;
   situacaoCadastral: string | null;
   cnaePrincipal: string | null;

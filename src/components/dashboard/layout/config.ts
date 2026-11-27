@@ -12,7 +12,7 @@ export const navItems = [
   { key: 'fiscal', title: 'Fiscal', href: paths.dashboard.fiscal, icon: 'receipt', label: 'Em breve' },
   { key: 'sieg', title: 'Notas fiscais', href: paths.dashboard.sieg, icon: 'files' },
   { key: 'folha', title: 'Folha de Pagamento', href: paths.dashboard.folha, icon: 'wallet', label: 'Em breve' },
-  { key: 'financeiro', title: 'Financeiro', href: paths.dashboard.financeiro, icon: 'bank', label: 'Em breve', perfis: ['ADMIN', 'GESTOR'] },
+  { key: 'financeiro', title: 'Financeiro', href: paths.dashboard.financeiro, icon: 'bank', perfis: ['ADMIN', 'GESTOR'] },
   { key: 'contabil', title: 'Contábil', href: paths.dashboard.contabil, icon: 'calculator', label: 'Em breve' },
   { key: 'automacao', title: 'Automação e IA', href: paths.dashboard.automacao, icon: 'robot', label: 'Em breve' },
 ] satisfies NavItemConfig[];
